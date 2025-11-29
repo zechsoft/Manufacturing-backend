@@ -23,6 +23,7 @@ const corsOptions = {
     
     // Allowed origins for cookie-based auth
     const allowedOrigins = [
+      'https://manufacturing-frontend-rose.vercel.app',
       'https://m-frontend-umber.vercel.app',
       'https://mfrontend.onrender.com',
       'http://localhost:3000',
@@ -116,4 +117,4 @@ const startServer = async () => {
 
 
 startServer();
-export default app; 
+export default app;
