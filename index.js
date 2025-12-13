@@ -7,8 +7,11 @@ import path from "path";
 // import {v2 as cloudinary} from "cloudinary"
 import { connectDB } from "./db/connectDB.js";
 import uploadRoutes from "./uploads/routes/upload.routes.js";
+import userRoutes from "./routes/user.route.js";
 
 
+
+const settingsRoutes = (await import("./routes/settings.route.js")).default;
 const app = express();
 const PORT = process.env.PORT || 5000;
 const __dirname = path.resolve();
@@ -53,13 +56,17 @@ const corsOptions = {
   optionsSuccessStatus: 200
 };
 
+// ✅ MIDDLEWARE MUST COME BEFORE ROUTES!
+// 1. CORS (FIRST!)
 app.use(cors(corsOptions));
 
-// Cookie parser should come AFTER CORS
+// 2. Body parser
 app.use(express.json()); 
+
+// 3. Cookie parser
 app.use(cookieParser());
 
-// Additional cookie configuration middleware
+// 4. Additional cookie configuration middleware
 app.use((req, res, next) => {
   // Set secure cookie headers for production
   if (process.env.NODE_ENV === 'production') {
@@ -68,18 +75,6 @@ app.use((req, res, next) => {
   }
   next();
 }); 
-
- // Ensure this is the correct path to your material route
-// app.use("/api/upload", uploadRoutes);
-//app.use("/api/planning", planningRoutes); // Serve static files for planning
-
-// if (process.env.NODE_ENV === "production") {
-// 	app.use(express.static(path.join(__dirname, "/frontend/dist")));
-
-// 	app.get("*", (req, res) => {
-// 		res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"));
-// 	});
-// }
 
 const startServer = async () => {
   try {
@@ -92,18 +87,19 @@ const startServer = async () => {
     const materialRoutes = (await import("./routes/material.route.js")).default;
     const planningRoutes = (await import("./routes/planning.route.js")).default;
     const productionRoutes = (await import("./routes/production.route.js")).default;
+    const settingsRoutes = (await import("./routes/settings.route.js")).default;
     
-    // ✅ Now register routes
+    // ✅ NOW register routes (AFTER middleware)
     app.use("/api/auth", authRoutes);
+    app.use("/api/users", userRoutes); // Moved here
     app.use("/api/customers", customerRoutes);
     app.use("/api/engineer", engineerRoutes);
     app.use("/api/materials", materialRoutes);
     app.use("/api/production", productionRoutes);
     app.use("/api/planning", planningRoutes);
     app.use("/api/engineer/documents", uploadRoutes);
+    app.use("/api/settings", settingsRoutes);
     
-
-
     app.listen(PORT, () => {
       console.log("Server is running on port:", PORT);
     });
@@ -114,7 +110,6 @@ const startServer = async () => {
     }
   }
 };
-
 
 startServer();
 export default app;
